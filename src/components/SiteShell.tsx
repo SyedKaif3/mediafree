@@ -1,14 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
-  CheckCircle2,
   Compass,
   Info,
-  Lock,
   Sparkles,
   Table2,
   Workflow,
@@ -30,55 +28,18 @@ const SUGGESTED_CREATOR = {
   followUrl: "https://x.com/intent/follow?screen_name=zazzy_stardust",
 };
 
-let unlockedInWindow = false;
+const unlockedInWindow = true;
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const mainRef = useRef<HTMLElement>(null);
-  const isUnlockedRef = useRef(unlockedInWindow);
-
-  const [hasClickedFollow, setHasClickedFollow] = useState(false);
-  const [unlockingAnim, setUnlockingAnim] = useState(false);
 
   useEffect(() => {
-    if (unlockedInWindow) {
-      isUnlockedRef.current = true;
-      document.body.classList.add("gate-unlocked");
-      const dlg = dialogRef.current;
-      if (dlg?.open) dlg.close();
-      return;
-    }
-
-    isUnlockedRef.current = false;
-    document.body.classList.remove("gate-unlocked");
-    const dlg = dialogRef.current;
-    if (dlg && !dlg.open) {
-      dlg.showModal();
-    }
+    document.body.classList.add("gate-unlocked");
   }, [pathname]);
 
   function handleInternalNavClick() {
-    // Internal Next.js Link navigation keeps unlockedInWindow = true
-  }
-
-  function handleFollowClick() {
-    setHasClickedFollow(true);
-  }
-
-  function handleUnlockClick() {
-    if (!hasClickedFollow) return;
-    unlockedInWindow = true;
-    isUnlockedRef.current = true;
-    setUnlockingAnim(true);
-    document.body.classList.add("gate-unlocked");
-    dialogRef.current?.close();
-  }
-
-  function reopenFollowModal() {
-    setHasClickedFollow(true);
-    const dlg = dialogRef.current;
-    if (dlg && !dlg.open) dlg.showModal();
+    // Internal Next.js Link navigation
   }
 
   return (
@@ -158,13 +119,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-[11px] text-[#ddd5c7]">@NINJA____1</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={reopenFollowModal}
-            className="pulse-glow mt-3 w-full rounded-xl bg-[#ddd5c7] px-3 py-2 text-xs font-semibold text-[#181f2a] transition-all duration-200 hover:bg-[#efece4] hover:-translate-y-0.5 active:scale-95"
+          <a
+            href="https://x.com/intent/follow?screen_name=NINJA____1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pulse-glow mt-3 flex w-full items-center justify-center rounded-xl bg-[#ddd5c7] px-3 py-2 text-xs font-semibold text-[#181f2a] transition-all duration-200 hover:bg-[#efece4] hover:-translate-y-0.5 active:scale-95"
           >
-            Follow &amp; Suggestions
-          </button>
+            Follow @NINJA____1
+          </a>
         </div>
       </aside>
 
@@ -187,19 +149,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={reopenFollowModal}
+          <a
+            href="https://x.com/intent/follow?screen_name=NINJA____1"
+            target="_blank"
+            rel="noopener noreferrer"
             className="rounded-full bg-[#ddd5c7] px-3.5 py-1.5 text-xs font-semibold text-[#181f2a] shadow-sm transition-transform active:scale-95"
           >
             Follow @NINJA____1
-          </button>
+          </a>
         </div>
       </header>
 
       {/* Main Content Area + Footer */}
       <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
-        <main ref={mainRef} className={`flex-1 page-enter ${unlockingAnim ? "site-unlocking" : ""}`}>
+        <main ref={mainRef} className="flex-1 page-enter">
           {children}
         </main>
 
@@ -272,121 +235,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
-
-      {/* Mandatory Follow Gate + @zazzy_stardust Suggestion Bar */}
-      <dialog
-        ref={dialogRef}
-        onCancel={(e) => {
-          if (!isUnlockedRef.current) e.preventDefault();
-        }}
-        aria-labelledby="follow-gate-title"
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#3a4659] bg-[#1e2634] p-6 text-[#efece4] shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/pfp.jpg"
-              alt="NINJA"
-              className="h-12 w-12 rounded-xl border border-[#3a4659] object-cover"
-            />
-            <div>
-              <p className="text-sm font-bold text-[#efece4]">
-                NINJA{" "}
-                <a
-                  href="https://x.com/NINJA____1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#ddd5c7] hover:underline"
-                >
-                  @NINJA____1
-                </a>
-              </p>
-              <p className="text-xs text-[#a8b0bc]">Free AI Tools &amp; Media Hub</p>
-            </div>
-          </div>
-
-          <span className="pulse-glow inline-flex items-center gap-1 rounded-full border border-[#ddd5c7]/30 bg-[#ddd5c7]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#ddd5c7]">
-            <Lock className="h-3 w-3" />
-            Required
-          </span>
-        </div>
-
-        <h2 id="follow-gate-title" className="mt-5 text-lg font-bold tracking-tight text-[#efece4]">
-          Follow @NINJA____1 to unlock NinjaMedia
-        </h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#a8b0bc]">
-          Get free AI video, audio, and design tools posted on X. Click Follow below, then enter the site.
-        </p>
-
-        <div className="mt-5 flex flex-col gap-2.5">
-          <a
-            href="https://x.com/intent/follow?screen_name=NINJA____1"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={handleFollowClick}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ddd5c7] px-4 py-2.5 text-xs font-semibold text-[#181f2a] shadow-sm transition-all duration-200 hover:bg-[#efece4] hover:-translate-y-0.5 active:scale-95"
-          >
-            <span>1. Follow @NINJA____1 on X</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
-
-          <button
-            type="button"
-            disabled={!hasClickedFollow}
-            onClick={handleUnlockClick}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-all duration-200 ${
-              hasClickedFollow
-                ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200 hover:bg-emerald-400/25 cursor-pointer hover:-translate-y-0.5 active:scale-95"
-                : "border-[#3a4659] bg-[#181f2a] text-[#7f8a9b] cursor-not-allowed opacity-75"
-            }`}
-          >
-            {hasClickedFollow && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />}
-            <span>2. I&apos;ve Followed — Continue to Website</span>
-          </button>
-        </div>
-
-        {/* 2nd Creator Suggestion Bar (@zazzy_stardust) */}
-        <div className="mt-5 rounded-xl border border-[#3a4659] bg-[#242e3d]/90 p-3.5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#7f8a9b]">
-            Suggested Creator
-          </p>
-          <div className="mt-2.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src={SUGGESTED_CREATOR.avatar}
-                alt={SUGGESTED_CREATOR.name}
-                className="h-9 w-9 shrink-0 rounded-lg border border-[#3a4659] object-cover"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-[#efece4]">
-                  {SUGGESTED_CREATOR.name}
-                </p>
-                <a
-                  href={SUGGESTED_CREATOR.profileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block truncate text-[11px] font-medium text-[#ddd5c7] hover:underline"
-                >
-                  {SUGGESTED_CREATOR.handle}
-                </a>
-              </div>
-            </div>
-
-            <a
-              href={SUGGESTED_CREATOR.followUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#3a4659] bg-[#181f2a] px-2.5 py-1.5 text-[11px] font-semibold text-[#efece4] transition-all duration-200 hover:border-[#ddd5c7] hover:text-[#ddd5c7] active:scale-95"
-            >
-              <span>Follow</span>
-              <ArrowUpRight className="h-3 w-3" />
-            </a>
-          </div>
-          <p className="mt-2 text-[11px] leading-snug text-[#a8b0bc]">
-            {SUGGESTED_CREATOR.bio}
-          </p>
-        </div>
-      </dialog>
     </div>
   );
 }
